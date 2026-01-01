@@ -2,11 +2,11 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <title>レポナビ v0.2</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <title>ゆにれぽ v0.3</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>レポナビ（構成AI）</h1>
+  <h1>ゆにれぽ（構成AI）</h1>
 
   <label>学部系（必須）</label><br>
   <select id="faculty" class="Facu">
@@ -54,47 +54,43 @@
   <script>
     const generateBtn = document.getElementById("generateBtn");
     const facultySelect = document.getElementById("faculty");
-    const themeInput = document.getElementById("theme");
+    const themeArea = document.getElementById("theme");
     const lengthSelect = document.getElementById("length");
 
     generateBtn.addEventListener("click", async () => {
-      const theme = themeInput.value.trim();
+      const text = themeArea.value.trim();
       const faculty = facultySelect.value;
       const length = Number(lengthSelect.value);
 
-      // 入力チェック（最低限）
-      if (!faculty || !theme || !length) {
+      if (!faculty || !text || !length) {
         alert("学部系・課題文・文字数をすべて入力してください");
         return;
       }
 
-      document.getElementById("plan1").innerText = "生成中...";
-      document.getElementById("plan2").innerText = "生成中...";
-      document.getElementById("plan3").innerText = "生成中...";
+      plan1.innerText = "生成中...";
+      plan2.innerText = "生成中...";
+      plan3.innerText = "生成中...";
 
       try {
-        // ローカルでもRenderでも同じ：同一ドメインにPOSTする
         const response = await fetch("/structure", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: theme, faculty, length })
+          body: JSON.stringify({ text, faculty, length })
         });
 
         if (!response.ok) {
-          const txt = await response.text();
-          throw new Error("HTTP " + response.status + " / " + txt);
+          throw new Error("HTTP " + response.status);
         }
 
         const data = await response.json();
-
-        document.getElementById("plan1").innerText = data.plan1 ?? "生成失敗";
-        document.getElementById("plan2").innerText = data.plan2 ?? "生成失敗";
-        document.getElementById("plan3").innerText = data.plan3 ?? "生成失敗";
+        plan1.innerText = data.plan1 ?? "生成失敗";
+        plan2.innerText = data.plan2 ?? "生成失敗";
+        plan3.innerText = data.plan3 ?? "生成失敗";
 
       } catch (e) {
-        document.getElementById("plan1").innerText = "エラー: " + e;
-        document.getElementById("plan2").innerText = "エラー";
-        document.getElementById("plan3").innerText = "エラー";
+        plan1.innerText = "エラー: " + e.message;
+        plan2.innerText = "エラー";
+        plan3.innerText = "エラー";
       }
     });
   </script>
